@@ -1,0 +1,434 @@
+/* Self-hosted fonts (no Google Fonts request at runtime). */
+@import '@fontsource-variable/big-shoulders-display';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+@import 'tailwindcss';
+
+/*
+  Kicks Kirana design tokens.
+  Concept: a neighbourhood kirana counter that sells sneakers. Shelf labels,
+  marigold price stickers, carbon-copy bills and rubber stamps.
+  Loud on the shelf, calm at the counter.
+*/
+@theme {
+  --font-display: 'Big Shoulders Display Variable', 'Arial Narrow', sans-serif;
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --color-paper: #f0efe9;
+  --color-sunk: #e5e3db;
+  --color-card: #fbfaf6;
+  --color-ink: #141413;
+  --color-ink-2: #46453f;
+  --color-ink-3: #67655e;
+  --color-line: #d4d1c7;
+  --color-line-strong: #b9b5a8;
+  --color-marigold: #ffb81c;
+  --color-marigold-soft: #ffe7ad;
+  --color-go: #1c6e40;
+  --color-go-soft: #dcefe2;
+  --color-stop: #b8321a;
+  --color-stop-soft: #f8e1da;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.25, 1, 0.5, 1);
+
+  --breakpoint-xs: 26rem;
+}
+
+:root {
+  --footer-h: 2.25rem;
+  --header-h: 4rem;
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    /* Keep focused fields clear of the sticky pay bar and footer. */
+    scroll-padding-bottom: calc(var(--footer-h) + var(--sticky-bar-h, 0px) + 1rem);
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-variation-settings: 'opsz' 14;
+    /* Room for the always-visible footer. */
+    padding-bottom: var(--footer-h);
+    min-height: 100dvh;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-marigold);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Headings get focus on route change for screen readers; no ring needed. */
+  h1[tabindex='-1']:focus {
+    outline: none;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+
+  img {
+    color: transparent; /* hides alt text flashes while loading */
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  /* Fieldsets default to min-width: min-content, which lets a horizontal
+     scroller inside them push the whole page wider than the phone. */
+  fieldset {
+    min-width: 0;
+  }
+
+  /* Visually hidden radios stay inside their label's box, so they can't
+     escape a horizontal scroller and widen the page. */
+  label:has(> input.sr-only) {
+    position: relative;
+  }
+}
+
+@layer components {
+  /*
+    Money: tabular figures so columns of prices line up like a bill.
+    (Not monospace: Plex Mono's slashed zeros read as strike-throughs at
+    small sizes, which is the last thing you want next to an MRP.)
+  */
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.005em;
+  }
+
+  /* Codes and IDs people may read out or type: monospace. */
+  .code {
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 0.88;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-semibold select-none;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-xs);
+    transition:
+      background-color 160ms var(--ease-snap),
+      color 160ms var(--ease-snap),
+      transform 120ms var(--ease-snap),
+      box-shadow 160ms var(--ease-snap);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+  }
+  .btn-ink {
+    @apply bg-ink text-paper;
+    box-shadow: 0 3px 0 0 var(--color-marigold);
+  }
+  .btn-ink:hover:not(:disabled) {
+    box-shadow: 0 5px 0 0 var(--color-marigold);
+    transform: translateY(-2px);
+  }
+  .btn-ink:focus-visible {
+    outline-color: var(--color-ink);
+    box-shadow: 0 0 0 3px var(--color-marigold);
+  }
+  .btn-ink:disabled {
+    @apply bg-line-strong text-ink-2;
+    box-shadow: none;
+  }
+  .btn-ghost {
+    @apply text-ink;
+    border: 1.5px solid var(--color-ink);
+    background: transparent;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    @apply bg-ink text-paper;
+  }
+  .btn-sm {
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  .link {
+    @apply font-semibold underline decoration-2 underline-offset-4;
+    text-decoration-color: var(--color-marigold);
+    transition: text-decoration-color 160ms;
+  }
+  .link:hover {
+    text-decoration-color: var(--color-ink);
+  }
+
+  /* Form fields */
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+  .field-input {
+    @apply block w-full bg-card text-ink;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+    border: 1.5px solid var(--color-line-strong);
+    border-radius: var(--radius-xs);
+    transition: border-color 140ms;
+  }
+  .field-input::placeholder {
+    color: var(--color-ink-3);
+    opacity: 0.8;
+  }
+  .field-input:hover {
+    border-color: var(--color-ink-2);
+  }
+  .field-input:focus-visible {
+    outline: none;
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px var(--color-marigold-soft);
+  }
+  .field-input[aria-invalid='true'] {
+    border-color: var(--color-stop);
+  }
+  .field-error {
+    @apply mt-1.5 flex items-start gap-1.5 text-sm font-medium text-stop;
+  }
+  .field-hint {
+    @apply mt-1.5 text-sm text-ink-3;
+  }
+
+  /* Choice chips (sizes, categories, slots) */
+  .chip {
+    @apply inline-flex items-center justify-center gap-1.5 text-sm font-semibold whitespace-nowrap;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    border: 1.5px solid var(--color-line-strong);
+    border-radius: 999px;
+    background: var(--color-card);
+    transition: background-color 140ms, border-color 140ms, color 140ms;
+  }
+  .chip:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .chip[aria-pressed='true'],
+  .chip[aria-checked='true'],
+  .chip:has(input:checked) {
+    @apply bg-ink text-paper;
+    border-color: var(--color-ink);
+  }
+  .chip:has(input:focus-visible) {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* The bill: a strip of thermal paper with a torn zig-zag bottom edge. */
+  .bill {
+    position: relative;
+    background: var(--color-card);
+    --tear: 10px;
+    padding-bottom: calc(var(--tear) + 0.5rem);
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tear) * 2) var(--tear) repeat-x,
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear) + 0.5px) no-repeat;
+    filter: drop-shadow(0 1px 0 var(--color-line));
+  }
+
+  .bill-row {
+    @apply flex items-baseline justify-between gap-4 py-1.5;
+  }
+
+  .dotted-rule {
+    border: 0;
+    border-top: 1.5px dashed var(--color-line-strong);
+  }
+
+  /* Coupon ticket with punched notches on both sides of the perforation. */
+  .ticket {
+    --notch: 10px;
+    --stub: 7.5rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--stub) 1fr;
+    background: var(--color-card);
+    border-radius: var(--radius-sm);
+    mask:
+      radial-gradient(circle var(--notch) at var(--stub) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at var(--stub) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
+  .ticket-stub {
+    border-right: 2px dashed var(--color-line-strong);
+  }
+  @media (max-width: 26rem) {
+    .ticket {
+      --stub: 5.75rem;
+    }
+  }
+
+  /* Marigold price sticker. */
+  .sticker {
+    @apply grid place-items-center bg-marigold text-ink;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 0.85;
+    text-align: center;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.15);
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      100deg,
+      var(--color-sunk) 30%,
+      color-mix(in oklab, var(--color-sunk) 40%, white) 50%,
+      var(--color-sunk) 70%
+    );
+    background-size: 300% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Native <dialog> as a bottom sheet on phones, a centred panel from tablet up. */
+dialog.sheet {
+  /* Sits on top of the "Made with" footer so that stays visible. */
+  margin: auto auto var(--footer-h);
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - 2rem - var(--footer-h));
+  padding: 0;
+  border: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-radius: 14px 14px 0 0;
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 220ms var(--ease-out-soft),
+    transform 260ms var(--ease-out-soft),
+    overlay 260ms allow-discrete,
+    display 260ms allow-discrete;
+}
+dialog.sheet[open] {
+  opacity: 1;
+  transform: translateY(0);
+}
+@starting-style {
+  dialog.sheet[open] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+dialog.sheet::backdrop {
+  background: rgb(20 20 19 / 0);
+  transition:
+    background-color 220ms,
+    overlay 260ms allow-discrete,
+    display 260ms allow-discrete;
+}
+dialog.sheet[open]::backdrop {
+  background: rgb(20 20 19 / 0.5);
+}
+@starting-style {
+  dialog.sheet[open]::backdrop {
+    background: rgb(20 20 19 / 0);
+  }
+}
+@media (min-width: 40rem) {
+  dialog.sheet {
+    margin: auto;
+    width: min(34rem, calc(100% - 2rem));
+    border-radius: 6px;
+    transform: translateY(12px) scale(0.98);
+  }
+  dialog.sheet[open] {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    padding: 0;
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
