@@ -4,10 +4,27 @@ A neighbourhood sneaker shop for independent Indian labels: the last five screen
 
 **Listing → Bag → Coupons → Checkout → Success.** Web, responsive from 360px phones to 1440px+ desktops. No backend: products, coupons and payments are mocked in the browser.
 
-- Live: _add your Vercel link here_
-- Video walkthrough: _add link here_
-- Design thinking and trade-offs: [docs/THOUGHT_PROCESS.md](docs/THOUGHT_PROCESS.md)
-- Why this stack: [docs/STACK_DECISIONS.md](docs/STACK_DECISIONS.md)
+- **Live:** https://kicks-kirana.vercel.app/
+- **Video walkthrough (listing to success):** [Google Drive](https://drive.google.com/file/d/1gOgpDKZ5kpVbh-2LzTRKoTxF-V306d7T/view?usp=sharing)
+- **Screenshots:** [below](#screenshots), in [`Screenshots/`](Screenshots/), and on [Google Drive](https://drive.google.com/drive/folders/1qJ-2WPKOMZdIPFAo0ExAQZS0ANlm6DGd?usp=sharing)
+- **Design thinking and trade-offs:** [docs/THOUGHT_PROCESS.md](docs/THOUGHT_PROCESS.md)
+- **Why this stack:** [docs/STACK_DECISIONS.md](docs/STACK_DECISIONS.md)
+
+---
+
+## Screenshots
+
+Desktop (1440px) and mobile (375px) for all five screens. Full set in [`Screenshots/`](Screenshots/).
+
+| Screen | Desktop | Mobile |
+|---|---|---|
+| 1. Listing | <img src="Screenshots/L-Listing-1.png" width="420" alt="Listing on desktop"> | <img src="Screenshots/M-Listing-1.png" width="180" alt="Listing on mobile"> |
+| 2. Bag | <img src="Screenshots/L-Bag.png" width="420" alt="Bag on desktop"> | <img src="Screenshots/M-Bag-1.png" width="180" alt="Bag on mobile"> |
+| 3. Coupons | <img src="Screenshots/L-Coupons-1.png" width="420" alt="Coupons on desktop"> | <img src="Screenshots/M-Coupons-1.png" width="180" alt="Coupons on mobile"> |
+| 4. Checkout | <img src="Screenshots/L-Checkout-1.png" width="420" alt="Checkout on desktop"> | <img src="Screenshots/M-Checkout-1.png" width="180" alt="Checkout on mobile"> |
+| 5. Success | <img src="Screenshots/L-Success.png" width="420" alt="Order success receipt on desktop"> | <img src="Screenshots/M-Success-1.png" width="180" alt="Order success receipt on mobile"> |
+
+Also in the folder: filters (`L-Filter`, `M-Filter`), a second listing view, coupon applied in the bag, the second checkout step and the full mobile receipt.
 
 ---
 
