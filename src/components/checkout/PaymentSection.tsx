@@ -1,12 +1,14 @@
 import { Bank, CreditCard, LockSimple, Money, QrCode } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { ALL_BANKS, POPULAR_BANKS, SAVED_CARDS } from '../../data/checkout'
-import { BRAND_LABEL, UPI_APPS, type PaymentForm } from '../../hooks/usePaymentForm'
+import { UPI_APPS, type PaymentForm } from '../../hooks/usePaymentForm'
 import { formatCardNumber, formatExpiry, type CardBrand } from '../../lib/payment'
 import { formatINR } from '../../lib/money'
 import { COD_LIMIT } from '../../lib/pricing'
 import type { PaymentMethod } from '../../store/checkout'
 import { Field } from '../ui/Field'
+import { hasPaymentLogo, type PaymentBrand } from '../../data/paymentLogos'
+import { LogoChip, PaymentLogo } from './PaymentLogo'
 import { Section } from './Section'
 
 interface PaymentSectionProps {
@@ -15,9 +17,9 @@ interface PaymentSectionProps {
   failure: ReactNode
 }
 
-const METHODS: { id: PaymentMethod; title: string; sub: string; icon: ReactNode }[] = [
-  { id: 'upi', title: 'UPI', sub: 'Google Pay, PhonePe, Paytm or any UPI ID', icon: <QrCode size={22} weight="bold" aria-hidden /> },
-  { id: 'card', title: 'Credit or debit card', sub: 'Visa, Mastercard, RuPay', icon: <CreditCard size={22} weight="bold" aria-hidden /> },
+const METHODS: { id: PaymentMethod; title: string; sub: string; icon: ReactNode; marks?: PaymentBrand[] }[] = [
+  { id: 'upi', title: 'UPI', sub: 'Google Pay, PhonePe, Paytm or any UPI ID', icon: <QrCode size={22} weight="bold" aria-hidden />, marks: ['upi'] },
+  { id: 'card', title: 'Credit or debit card', sub: 'Visa, Mastercard, RuPay', icon: <CreditCard size={22} weight="bold" aria-hidden />, marks: ['visa', 'mastercard', 'rupay'] },
   { id: 'netbanking', title: 'Net banking', sub: 'All major Indian banks', icon: <Bank size={22} weight="bold" aria-hidden /> },
   { id: 'cod', title: 'Cash on delivery', sub: `For orders under ${formatINR(COD_LIMIT)}`, icon: <Money size={22} weight="bold" aria-hidden /> },
 ]
@@ -70,7 +72,9 @@ export function PaymentSection({ form, payable, failure }: PaymentSectionProps) 
                         ? `Not available: your order is ${formatINR(payable)}. Cash on delivery is for orders under ${formatINR(COD_LIMIT)}.`
                         : m.sub}
                     </span>
+                    {m.marks && <Marks brands={m.marks} className="mt-2 flex sm:hidden" />}
                   </span>
+                  {m.marks && <Marks brands={m.marks} className="ml-auto hidden shrink-0 sm:flex" />}
                 </label>
                 {selected && <div className="border-t border-line px-4 pt-4 pb-5">{renderMethod(m.id, form, payable)}</div>}
               </div>
@@ -79,6 +83,17 @@ export function PaymentSection({ form, payable, failure }: PaymentSectionProps) 
         </div>
       </fieldset>
     </Section>
+  )
+}
+
+/** Acceptance marks for a method row. Decorative: the row's text already names them. */
+function Marks({ brands, className }: { brands: PaymentBrand[]; className: string }) {
+  return (
+    <span className={`gap-1 ${className}`} aria-hidden>
+      {brands.map((b) => (
+        <LogoChip key={b} brand={b} />
+      ))}
+    </span>
   )
 }
 
@@ -110,7 +125,7 @@ function UpiPanel({ form }: { form: PaymentForm }) {
           {UPI_APPS.map((app) => (
             <label
               key={app.id}
-              className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xs border-[1.5px] border-line-strong bg-paper px-2 py-2 text-center text-sm font-semibold has-checked:border-ink has-checked:bg-marigold-soft has-focus-visible:outline-3 has-focus-visible:outline-ink"
+              className="flex min-h-14 items-center justify-center rounded-xs border-[1.5px] border-line-strong bg-white px-2.5 py-2 has-checked:border-ink has-checked:shadow-[inset_0_0_0_1.5px_var(--color-ink),0_3px_0_var(--color-marigold)] has-focus-visible:outline-3 has-focus-visible:outline-ink"
             >
               <input
                 type="radio"
@@ -122,8 +137,8 @@ function UpiPanel({ form }: { form: PaymentForm }) {
                   upi.setApp(app.id)
                 }}
               />
-              <AppMark app={app.id} />
-              {app.name}
+              <PaymentLogo brand={app.id} decorative className="h-5 max-w-full sm:h-6" />
+              <span className="sr-only">{app.name}</span>
             </label>
           ))}
         </div>
@@ -164,23 +179,9 @@ function UpiPanel({ form }: { form: PaymentForm }) {
   )
 }
 
-function AppMark({ app }: { app: 'gpay' | 'phonepe' | 'paytm' }) {
-  // Neutral monograms rather than brand logos.
-  const text = { gpay: 'G', phonepe: 'Pe', paytm: 'P' }[app]
-  return (
-    <span aria-hidden className="grid h-7 w-7 place-items-center rounded-full bg-ink text-[0.7rem] font-bold text-paper">
-      {text}
-    </span>
-  )
-}
-
 function BrandBadge({ brand }: { brand: CardBrand | 'visa' | 'rupay' | 'mastercard' }) {
   if (brand === 'unknown') return null
-  return (
-    <span className="label-mono rounded-xs border border-ink bg-paper px-1.5 py-0.5 text-[0.625rem] font-semibold text-ink">
-      {BRAND_LABEL[brand]}
-    </span>
-  )
+  return <LogoChip brand={brand} decorative={false} />
 }
 
 function CardPanel({ form }: { form: PaymentForm }) {
@@ -293,13 +294,17 @@ function NetBankingPanel({ form }: { form: PaymentForm }) {
           {POPULAR_BANKS.map((b) => (
             <label
               key={b.id}
-              className="flex min-h-12 items-center gap-2.5 rounded-xs border-[1.5px] border-line-strong bg-paper px-3 text-sm font-semibold has-checked:border-ink has-checked:bg-marigold-soft has-focus-visible:outline-3 has-focus-visible:outline-ink"
+              className="flex min-h-14 items-center justify-center rounded-xs border-[1.5px] border-line-strong bg-white px-3 py-2 text-sm font-semibold has-checked:border-ink has-checked:shadow-[inset_0_0_0_1.5px_var(--color-ink),0_3px_0_var(--color-marigold)] has-focus-visible:outline-3 has-focus-visible:outline-ink"
             >
               <input type="radio" name="bank" className="sr-only" checked={bankId === b.id} onChange={() => setBankId(b.id)} />
-              <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sunk text-[0.6rem] font-bold">
-                {b.short.slice(0, 3)}
-              </span>
-              <span className="leading-tight">{b.name}</span>
+              {hasPaymentLogo(b.id) ? (
+                <>
+                  <PaymentLogo brand={b.id} decorative className="h-5 max-w-full sm:h-6" />
+                  <span className="sr-only">{b.name}</span>
+                </>
+              ) : (
+                <span className="leading-tight">{b.name}</span>
+              )}
             </label>
           ))}
         </div>
